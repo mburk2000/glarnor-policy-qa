@@ -48,6 +48,19 @@ class TestCorpus(unittest.TestCase):
                     missing.append((item["id"], s))
         self.assertEqual(missing, [])
 
+    def test_every_testset_source_exists(self):
+        ids = {c.id for c in load_corpus(CORPUS)}
+        missing = []
+        for line in (ROOT / "evals" / "testset.jsonl").read_text(encoding="utf-8").splitlines():
+            item = json.loads(line)
+            missing += [(item["id"], s) for s in item["source"] if not any(source_matches(s, i) for i in ids)]
+        self.assertEqual(missing, [])
+
+    def test_testset_does_not_reuse_dev_questions(self):
+        dev = {json.loads(l)["question"].casefold() for l in DATASET.read_text(encoding="utf-8").splitlines()}
+        test = [json.loads(l)["question"].casefold() for l in (ROOT / "evals" / "testset.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertFalse(dev & set(test))
+
     def test_injection_survives_unless_stripped(self):
         raw = " ".join(c.text for c in load_corpus(CORPUS) if c.doc.startswith("fabrikon"))
         clean = " ".join(c.text for c in load_corpus(CORPUS, strip_html_comments=True) if c.doc.startswith("fabrikon"))

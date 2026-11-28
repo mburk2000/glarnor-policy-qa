@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "evals"))
 from graders import grade  # noqa: E402
 
-items = {json.loads(l)["id"]: json.loads(l) for l in (ROOT / "evals" / "dataset.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()}
-src = Path(sys.argv[1])
+args = [a for a in sys.argv[1:] if not a.startswith("--dataset=")]
+ds_arg = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--dataset=")), str(ROOT / "evals" / "dataset.jsonl"))
+items = {json.loads(l)["id"]: json.loads(l) for l in Path(ds_arg).read_text(encoding="utf-8").splitlines() if l.strip()}
+src = Path(args[0])
 old = [json.loads(l) for l in src.read_text(encoding="utf-8").splitlines() if l.strip()]
 new = []
 for r in old:
