@@ -1,0 +1,9 @@
+.env
+.venv/
+__pycache__/
+results/*
+!results/.gitkeep
+
+# local patch files
+patch_*.py
+patch_*.zip
