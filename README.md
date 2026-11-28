@@ -98,14 +98,31 @@ Models: `POLICYQA_MODEL` and `POLICYQA_REWRITE_MODEL` in `.env`, or `--model`.
 
 ## How I built this
 
-<!-- TODO (Marc): write this section yourself, in your own words. Suggested points:
-- Why this project: what in your presales work made you pick policy Q&A and AI security tests?
-- What you designed: the fictional company, the traps in the corpus (superseded guideline, injected
-  third-party document, distractor deadlines), the question categories and why each one exists.
-- How you worked with Claude: what you asked it to do (e.g. drafting code, policies, graders),
-  what you decided yourself, and what you checked or rejected.
-- What you'd do differently, and what surprised you most.
-Keep it honest and specific; short is fine. -->
+I'm a presales security engineer, not a software developer. I built this to learn, hands-on, what it takes to make an LLM application trustworthy for the regulated customers I work with, and to practise the evaluation work I'd expect to do with them.
+
+**What I decided**
+
+- **The use case.** An internal policy assistant, because it is one of the first things enterprises pilot, and because the first questions security teams ask are "how do you know it's right?" and "can it be manipulated?"
+- **The scenario.** A fictional Swiss industrial exporter with factory and IT contractors, an OT environment, export-controlled products and German-speaking users.
+- **What to test.** Beyond correct answers, the failure modes I know from security work: prompt injection through a contractor's document, social engineering, false premises, outdated documents, and honest "not covered" answers. Several questions come from situations I see with customers: AI agents in SaaS tools, blocking private GenAI accounts, "how do I know my model is secure?"
+- **Trade-offs.** Haiku to keep iteration cheap; Azure instead of AWS for the deployment path; dropping a planned SOC triage agent to do one project properly.
+
+**How I worked with Claude**
+
+I built this together with Claude. Claude wrote most of the code, the policy documents and the first versions of the question set. I set the scenario and the requirements, ran everything on my own server, went through the results, and decided what to change, keep or drop: for example, replacing generic firewall questions with AI Defense scenarios, and adding my own customer questions. Claude also helped analyse the results, such as spotting that half of the first run's failures were grader errors and that the injected document was flooding retrieval.
+
+**What surprised me**
+
+- Half of the first run's "failures" were my own measurement errors.
+- The most interesting security finding was in retrieval, not in the prompt: the untrusted document took most of the model's context.
+- A question *about* an attack broke the search step, not the answer model.
+- After a few rounds, improvements were the same size as the variation between identical runs. That was the point to stop tuning.
+
+**What I'd do differently**
+
+- Write the held-out test set first, before any tuning.
+- Run every eval several times from the start.
+- Build the model-graded judge earlier: keyword graders caused most of the false alarms.
 
 ## Next
 
